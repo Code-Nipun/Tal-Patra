@@ -86,6 +86,34 @@ object NoteStorage {
         val file = File(context.filesDir, FILE_NAME)
         file.writeText(gson.toJson(notes))
     }
+        private const val PREFS = "tal_patra_prefs"
+    private const val KEY_PIN = "hidden_pin"
+    private const val KEY_PATTERN = "hidden_pattern"
+    private const val KEY_LOCK_MODE = "lock_mode" // "PIN" or "PATTERN"
+
+    fun getPin(context: Context): String? =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_PIN, null)
+
+    fun setPin(context: Context, pin: String) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(KEY_PIN, pin)
+            .putString(KEY_LOCK_MODE, "PIN")
+            .apply()
+    }
+
+    fun getPattern(context: Context): String? =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_PATTERN, null)
+
+    fun setPattern(context: Context, pattern: String) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(KEY_PATTERN, pattern)
+            .putString(KEY_LOCK_MODE, "PATTERN")
+            .apply()
+    }
+
+    fun getLockMode(context: Context): String =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_LOCK_MODE, "PIN") ?: "PIN"
+
 
     private fun sampleNotes() = listOf(
         NoteItem(
