@@ -493,4 +493,119 @@ fun NoteEditorScreen(
     ) { padding ->
         Column(
             modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = 20.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
+            // Folder Selector Chips
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(folders) { item ->
+                    FilterChip(
+                        selected = folder == item,
+                        onClick = { folder = item },
+                        label = { Text(item) },
+                        shape = CircleShape
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            // Title Input
+            TextField(
+                value = title,
+                onValueChange = { title = it },
+                placeholder = {
+                    Text(
+                        "Title",
+                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold)
+                    )
+                },
+                textStyle = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            if (isChecklist) {
+                checklist.forEach { task ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Checkbox(
+                            checked = task.isDone,
+                            onCheckedChange = { checked ->
+                                checklist = checklist.map {
+                                    if (it.id == task.id) it.copy(isDone = checked) else it
+                                }
+                            }
+                        )
+                        Text(
+                            text = task.text,
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                textDecoration = if (task.isDone) TextDecoration.LineThrough else TextDecoration.None
+                            )
+                        )
+                        IconButton(onClick = {
+                            checklist = checklist.filterNot { it.id == task.id }
+                        }) {
+                            Icon(Icons.Rounded.Close, contentDescription = "Remove task")
+                        }
+                    }
+                }
+
+                // Add New Checklist Task Row
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    OutlinedTextField(
+                        value = newTaskText,
+                        onValueChange = { newTaskText = it },
+                        placeholder = { Text("Add checklist item...") },
+                        singleLine = true,
+                        shape = CircleShape,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    FilledIconButton(
+                        onClick = {
+                            if (newTaskText.isNotBlank()) {
+                                checklist = checklist + ChecklistItem(text = newTaskText.trim())
+                                newTaskText = ""
+                            }
+                        }
+                    ) {
+                        Icon(Icons.Rounded.Add, contentDescription = "Add")
+                    }
+                }
+            } else {
+                // Standard Rich Body Input
+                TextField(
+                    value = body,
+                    onValueChange = { body = it },
+                    placeholder = { Text("Start typing...") },
+                    textStyle = MaterialTheme.typography.bodyLarge,
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = 320.dp)
+                )
+            }
+        }
+    }
+}
+
                 
