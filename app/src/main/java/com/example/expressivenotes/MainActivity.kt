@@ -174,12 +174,16 @@ fun MiNotesApp() {
     var activeNote by remember { mutableStateOf<NoteItem?>(null) }
     var searchQuery by remember { mutableStateOf("") }
     var selectedFolder by remember { mutableStateOf("All") }
+        var showHiddenVault by remember { mutableStateOf(false) }
+    var showPinDialog by remember { mutableStateOf(false) }
+
 
     val folders = listOf("All", "Pinned", "Personal", "Study", "Ideas")
 
     fun updateNotes(updated: List<NoteItem>) {
         notes = updated
         NoteStorage.save(context, updated)
+    
     }
 
     AnimatedContent(
