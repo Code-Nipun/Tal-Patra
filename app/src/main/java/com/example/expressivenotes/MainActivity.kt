@@ -1,5 +1,7 @@
 package com.example.expressivenotes
 
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import android.content.Context
 import android.os.Build
 import android.os.Bundle
@@ -634,6 +636,115 @@ fun NoteEditorScreen(
             }
         }
     }
+}
+
+@Composable
+fun PatternLockGrid(
+    modifier: Modifier = Modifier,
+    dotColor: Color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+    selectedColor: Color = MaterialTheme.colorScheme.primary,
+    errorColor: Color = MaterialTheme.colorScheme.error,
+    isError: Boolean = false,
+    onPatternComplete: (String) -> Unit
+) {
+    var selectedDots by remember { mutableStateOf(listOf<Int>()) }
+    var currentPointer by remember { mutableStateOf<androidx.compose.ui.geometry.Offset?>(null) }
+
+    val activeColor = if (isError) errorColor else selectedColor
+
+    androidx.compose.foundation.Canvas(
+        modifier = modifier
+            .size(240.dp)
+            .pointerInput(Unit) {
+                detectDragGestures(
+                    onDragStart = { offset ->
+                        selectedDots = emptyList()
+                        currentPointer = offset
+                        findHitDot(offset, size.width.toFloat(), size.height.toFloat())?.let {
+                            selectedDots = listOf(it)
+                        }
+                    },
+                    onDrag = { change, _ ->
+                        currentPointer = change.position
+                        findHitDot(change.position, size.width.toFloat(), size.height.toFloat())?.let { idx ->
+                            if (idx !in selectedDots) selectedDots = selectedDots + idx
+                        }
+                    },
+                    onDragEnd = {
+                        currentPointer = null
+                        if (selectedDots.size >= 4) {
+                            onPatternComplete(selectedDots.joinToString("-"))
+                        }
+                        selectedDots = emptyList()
+                    },
+                    onDragCancel = {
+                        currentPointer = null
+                        selectedDots = emptyList()
+                    }
+                )
+            }
+    ) {
+        val stepX = size.width / 3f
+        val stepY = size.height / 3f
+        val centers = List(9) { i ->
+            val col = i % 3
+            val row = i / 3
+            androidx.compose.ui.geometry.Offset(col * stepX + stepX / 2f, row * stepY + stepY / 2f)
+        }
+
+        // Draw connecting lines
+        for (i in 0 until selectedDots.size - 1) {
+            drawLine(
+                color = activeColor,
+                start = centers[selectedDots[i]],
+                end = centers[selectedDots[i + 1]],
+                strokeWidth = 10f,
+                cap = androidx.compose.ui.graphics.StrokeCap.Round
+            )
+        }
+        // Draw trailing line to finger
+        if (selectedDots.isNotEmpty() && currentPointer != null) {
+            drawLine(
+                color = activeColor.copy(alpha = 0.6f),
+                start = centers[selectedDots.last()],
+                end = currentPointer!!,
+                strokeWidth = 8f,
+                cap = androidx.compose.ui.graphics.StrokeCap.Round
+            )
+        }
+
+        // Draw 9 dots
+        centers.forEachIndexed { index, center ->
+            val selected = index in selectedDots
+            if (selected) {
+                drawCircle(color = activeColor.copy(alpha = 0.2f), radius = 30f, center = center)
+            }
+            drawCircle(
+                color = if (selected) activeColor else dotColor,
+                radius = if (selected) 14f else 11f,
+                center = center
+            )
+        }
+    }
+}
+
+private fun findHitDot(
+    pos: androidx.compose.ui.geometry.Offset,
+    width: Float,
+    height: Float
+): Int? {
+    val stepX = width / 3f
+    val stepY = height / 3f
+    for (i in 0 until 9) {
+        val col = i % 3
+        val row = i / 3
+        val cx = col * stepX + stepX / 2f
+        val cy = row * stepY + stepY / 2f
+        val dx = pos.x - cx
+        val dy = pos.y - cy
+        if (dx * dx + dy * dy <= 42f * 42f) return i
+    }
+    return null
 }
 
                 
