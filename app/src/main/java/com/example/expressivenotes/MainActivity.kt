@@ -60,6 +60,7 @@ data class NoteItem(
     val id: String = UUID.randomUUID().toString(),
     val title: String = "",
     val body: String = "",
+    val isHidden: Boolean = false
     val folder: String = "Personal",
     val isPinned: Boolean = false,
     val isChecklist: Boolean = false,
