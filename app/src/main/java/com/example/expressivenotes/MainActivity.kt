@@ -215,9 +215,11 @@ fun MiNotesApp() {
                     activeNote = null
                 }
             )
-        } else {
-            val filteredNotes = remember(notes, searchQuery, selectedFolder) {
+        } else {                       val filteredNotes = remember(notes, searchQuery, selectedFolder, showHiddenVault) {
                 notes
+                    .filter { note ->
+                        if (showHiddenVault) note.isHidden else !note.isHidden
+                    }
                     .filter { note ->
                         val matchesFolder = when (selectedFolder) {
                             "All" -> true
@@ -232,6 +234,7 @@ fun MiNotesApp() {
                     }
                     .sortedWith(compareByDescending<NoteItem> { it.isPinned }.thenByDescending { it.updatedAt })
             }
+ 
 
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.surface,
